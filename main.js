@@ -2810,7 +2810,7 @@ return { Run, st_shake };
 // ---------------------------------------------------------------- actors/keepers.js
 PARTS_['actors/keepers.js'] = (() => {
 // The six giant goalkeepers. Each is a sculpted body with a separate head and arms so it can dive, clap and sulk.
-const { THREE, rgb, clamp, damp, smooth } = PARTS_['core/util.js'];
+const { THREE, clamp, damp, smooth } = PARTS_['core/util.js'];
 const { Sculpt } = PARTS_['core/sculpt.js'];
 const { dress } = PARTS_['core/materials.js'];
 
@@ -3993,7 +3993,7 @@ const ICON = {
   sliders: S('<g stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M7 12h34M7 24h34M7 36h34"/></g><g fill="#ffcf3a" stroke="#fff" stroke-width="3"><circle cx="31" cy="12" r="6"/><circle cx="16" cy="24" r="6"/><circle cx="35" cy="36" r="6"/></g>'),
   cards: S(`<rect x="6" y="9" width="22" height="31" rx="5" fill="#d9adff" transform="rotate(-12 17 24)"/><rect x="18" y="8" width="23" height="32" rx="5" fill="#fff" transform="rotate(8 30 24)"/><g transform="translate(18.500 12) scale(.47) rotate(8 24 24)">${paw('#8d3dff')}</g>`),
   shirt: S('<path d="M16 6L4 13l4 11 6-3v21h20V21l6 3 4-11-12-7c-1.500 4-4.500 6-8 6s-6.500-2-8-6z" fill="#fff"/><text x="24" y="33" font-family="Lilita One, Trebuchet MS, sans-serif" font-size="15" text-anchor="middle" fill="#8d3dff">10</text>'),
-  home: S('<path d="M24 6L4 23h6v18h10V29h8v12h10V23h6z" fill="#8d3dff"/>'), goalIcon: S('<path d="M5 40V10h38v30" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M12 13v24M19 13v24M26 13v24M33 13v24M8 20h32M8 28h32" stroke="#e2ccff" stroke-width="1.800"/>'),
+  goalIcon: S('<path d="M5 40V10h38v30" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M12 13v24M19 13v24M26 13v24M33 13v24M8 20h32M8 28h32" stroke="#e2ccff" stroke-width="1.800"/>'),
   net: S('<path d="M5 40V10h38v30" fill="none" stroke="#8d3dff" stroke-width="5" stroke-linejoin="round"/><path d="M12 13v24M19 13v24M26 13v24M33 13v24M8 20h32M8 28h32" stroke="#b795ec" stroke-width="1.800"/>'),
   ball: ballSvg(), shotIn: ballSvg('#fff', '#8d3dff'), shotOut: S('<circle cx="24" cy="24" r="19" fill="#5b4690" stroke="#8f78c8" stroke-width="3"/><path d="M16 16l16 16M32 16L16 32" stroke="#c9b6f2" stroke-width="5" stroke-linecap="round"/>'), shotLeft: S('<circle cx="24" cy="24" r="17.500" fill="none" stroke="#cdb4ff" stroke-width="4" stroke-dasharray="7 6"/>'),
   drag: S('<path d="M9 24H2m0 0l6-6M2 24l6 6M39 24h7m0 0l-6-6m6 6l-6 6" stroke="#ffcf3a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 43c-5-4-7-8-8-12 0-3 3-4 5-1l3 3V13c0-5 6-5 6 0v10l9 2c4 1 5 4 4 8l-2 10z" fill="#fff" stroke="#3a1680" stroke-width="2.200" stroke-linejoin="round"/>'),
@@ -4082,7 +4082,8 @@ class UI {
     $('play').onclick = () => { if (this.tooSoon()) return; game.audio.sfx('click'); game.play(); }; $('pause').onclick = () => game.pause(true); $('close').onclick = () => { if (this.tooSoon()) return; game.audio.sfx('click'); this.closeSheet(); };
     // Close on a full tap beside the panel. Closing on finger-down would let the same tap press a button underneath.
     let beside = false; $('sheet').onpointerdown = (e) => { beside = e.target === $('sheet'); }; $('sheet').onclick = (e) => { if (beside && e.target === $('sheet') && this.canClose && !this.tooSoon()) this.closeSheet(); };
-    $('sheet').addEventListener('touchstart', (e) => { const x = e.touches[0].clientX; if (e.target === $('sheet') && (x < 26 || x > innerWidth - 26)) e.preventDefault(); }, { passive: false });          // a swipe from the edge beside a panel must not leave the game
+    $('sheet').addEventListener('touchstart', (e) => { const x = e.changedTouches[0].clientX; if (e.target === $('sheet') && (x < 26 || x > innerWidth - 26)) e.preventDefault(); }, { passive: false });          // a swipe from the edge beside a panel must not leave the game
+    $('sheet').firstElementChild.addEventListener('scroll', () => this.scrollBar()); addEventListener('resize', () => this.scrollBar());          // while the game is loading there is no picture yet that could do it
     const p = $('sheet').firstElementChild, bar = $('scroll'), pull = (e) => { const q = bar.getBoundingClientRect(); p.scrollTop = (e.clientY - q.top - this.barH / 2) / Math.max(1, q.height - this.barH) * (p.scrollHeight - p.clientHeight); }; let held = false;
     bar.onpointerdown = (e) => { e.preventDefault(); held = true; try { bar.setPointerCapture(e.pointerId); } catch { /* fine */ } pull(e); }; bar.onpointermove = (e) => { if (held) pull(e); }; bar.onpointerup = bar.onpointercancel = () => { held = false; };
     $('wild').onpointerdown = (e) => { e.preventDefault(); game.input.fire('stampede'); };
@@ -4146,7 +4147,7 @@ class UI {
       ['steer', 'Steer', k('Drag Your Thumb Left And Right.', 'Press <kbd>←</kbd> <kbd>→</kbd> Or Drag With The Mouse.')], ['jump', 'Jump', k('Swipe Up To Leap Over Low Things.', 'Press <kbd>↑</kbd> To Leap Over Low Things.')],
       ['kick', 'Kick', k('Tap A Bubble When The Ring Turns Gold. You Can Smash Anything With A Star!', 'Press <kbd>Space</kbd> When The Ring Turns Gold. You Can Smash Anything With A Star!')], ['wild', 'Stampede', k('Fill The Paw, Then Tap It. Your Herd Smashes Everything!', 'Fill The Paw, Then Press <kbd>Shift</kbd>. Your Herd Smashes Everything!')],
       ['goal', 'Shootout', k('Tap Where The Ball Should Go. Score 3 Goals To Win!', 'Aim With The Mouse Or Arrows, Then <kbd>Space</kbd>. Score 3 Goals To Win!')], ['cards', 'Animal Cards', 'Every New Animal Gives You A Card With A True Fact.'],
-    ].map(([i, t, d]) => `<div>${STEP[i]}<h3>${t}</h3><p>${d}</p></div>`).join('')}</div><div class="btns"><button class="big" data-first id="ok">${o.start ? 'Let Us Play' : 'Got It'}</button></div>`, { wide: true, onClose: () => { save.seenHelp = true; store(); o.done?.(); } });
+    ].map(([i, t, d]) => `<div>${STEP[i]}<h3>${t}</h3><p>${d}</p></div>`).join('')}</div><div class="btns"><button class="big" data-first id="ok">${o.start ? 'Let Us Play' : 'Got It'}</button></div>`, { wide: true, alone: o.alone, onClose: () => { save.seenHelp = true; store(); o.done?.(); } });
     this.on('#ok', () => this.closeSheet());
   }
   /**
@@ -4154,14 +4155,14 @@ class UI {
    * and the version tells which buttons to show. Safari clears what a page has stored after a week without a visit, an icon keeps it. But it
    * has a store of its own and starts from zero, so this opens by itself before her first run.
    */
-  icon() {
+  icon(o = {}) {
     const ua = navigator.userAgent, other = /CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo/.test(ua), v = other ? 0 : +(/Version\/(\d+)/.exec(ua) || [])[1] || 0, phone = /iPhone|iPod/.test(ua), sign = (k) => `<i class="sign">${ICON[k]}</i>`, share = sign('share');
     const way = !/Safari\//.test(ua) ? ['Open This Page In Safari.<small>This App Cannot Make An Icon.</small>', 'There You See How It Goes On.'] : [
       !v ? `Tap ${share} Share.<small>It Is Next To The Address Or In The Menu.</small>` : phone && v > 25 ? `Tap ${sign(v > 26 ? 'lines' : 'dots')} Next To The Address, Then ${share} Share.<small>If You Already See ${share}, Just Tap That.</small>` : `Tap ${share} Share${phone ? '' : ' Next To The Address'}.`,
       `Choose ${sign('add')} “Add To Home Screen”.<small>It Is Further Down${phone && v ? '' : ', Or Under “View More”'}.</small>`,
       !v ? 'Tap “Add”.<small>If There Is A Switch “Open As Web App”, Leave It On.</small>' : v > 25 ? 'Check That “Open As Web App” Is On, Then Tap “Add”.' : 'Tap “Add”.', 'From Now On, Play With The Icon.'];
     const some = Object.keys(save.animals).length + Object.keys(save.stars).length > 0;
-    this.open(`<h2>On My Home Screen</h2><div class="app"><img alt="" src="icons/icon-180.png"><p>Stampede United Can Have Its Own Icon, Just Like An App. It Fills The Whole Screen And Keeps All Your Animals Safe.</p></div><ol class="way">${way.map((t) => `<li><span>${t}</span></li>`).join('')}</ol><p class="small">${some ? 'The Icon Starts From Zero. What You Have Now Stays Here In The Browser.' : 'The Icon Starts From Zero, So Do This First!'}</p><div class="btns"><button class="big" data-first id="ok">Got It</button></div>`, { onClose: () => { save.seenIcon = true; store(); } });
+    this.open(`<h2>On My Home Screen</h2><div class="app"><img alt="" src="icons/icon-180.png"><p>Stampede United Can Have Its Own Icon, Just Like An App. It Fills The Whole Screen And Keeps All Your Animals Safe.</p></div><ol class="way">${way.map((t) => `<li><span>${t}</span></li>`).join('')}</ol><p class="small">${some ? 'The Icon Starts From Zero. What You Have Now Stays Here In The Browser.' : 'The Icon Starts From Zero, So Do This First!'}</p><div class="btns"><button class="big" data-first id="ok">Got It</button></div>`, { alone: o.alone, onClose: () => { save.seenIcon = true; store(); } });
     this.on('#ok', () => this.closeSheet());
   }
   difficulty(o = {}) {
@@ -4207,18 +4208,18 @@ class UI {
   }
 
   // ------------------------------------------------------------------ before, during and after a run
-  story(w, need, start, back) {
-    const t = THEMES[w], s = save.stars[w] || [0, 0, 0]; this.open(`<h2>${t.name}</h2><p>${t.story}</p><p>At The End, <b>${KEEPERS[w].title}</b> Guards The Goal.</p><div class="aims">${['Win The Shootout', `Free ${need} Animals`, 'Two Bumps Or Less'].map((a, i) => `<span>${s[i] ? ICON.star : ICON.starOff}${a}</span>`).join('')}</div><div class="btns"><button class="big alt" data-esc id="back">Back</button><button class="big" data-first id="go">Start</button></div>`, { close: false }); this.on('#go', () => { this.closeSheet(true); start(); }); this.on('#back', () => { this.closeSheet(true); back(); });
+  story(w, need, start, back, alone) {
+    const t = THEMES[w], s = save.stars[w] || [0, 0, 0]; this.open(`<h2>${t.name}</h2><p>${t.story}</p><p>At The End, <b>${KEEPERS[w].title}</b> Guards The Goal.</p><div class="aims">${['Win The Shootout', `Free ${need} Animals`, 'Two Bumps Or Less'].map((a, i) => `<span>${s[i] ? ICON.star : ICON.starOff}${a}</span>`).join('')}</div><div class="btns"><button class="big alt" data-esc id="back">Back</button><button class="big" data-first id="go">Start</button></div>`, { close: false, alone }); this.on('#go', () => { this.closeSheet(true); start(); }); this.on('#back', () => { this.closeSheet(true); back(); });
   }
-  paused(o) { this.open(`<h2>Time Out!</h2><div class="btns" style="flex-direction:column;align-items:center"><button class="big" data-first data-esc id="go">Keep Going</button><button class="big alt" id="how">How To Play</button><button class="big alt" id="set">Settings</button><button class="big alt" id="home">Main Screen</button></div>`, { close: false, alone: !o.own }); this.on('#go', () => { this.closeSheet(true); o.resume(); }); this.on('#how', () => this.how({ done: () => this.paused(o) })); this.on('#set', () => this.settings({ pause: 1, done: () => this.paused(o) })); this.on('#home', () => { this.closeSheet(true); o.home(); }); }
+  paused(o) { const again = { ...o, own: true }; /* back from another panel: no surprise any more */ this.open(`<h2>Time Out!</h2><div class="btns" style="flex-direction:column;align-items:center"><button class="big" data-first data-esc id="go">Keep Going</button><button class="big alt" id="how">How To Play</button><button class="big alt" id="set">Settings</button><button class="big alt" id="home">Main Screen</button></div>`, { close: false, alone: !o.own }); this.on('#go', () => { this.closeSheet(true); o.resume(); }); this.on('#how', () => this.how({ done: () => this.paused(again) })); this.on('#set', () => this.settings({ pause: 1, done: () => this.paused(again) })); this.on('#home', () => { this.closeSheet(true); o.home(); }); }
   /** The graphics card was reset, which happens on some phones after a long pause. Never leave her with a frozen picture. */
   broken() { this.open('<h2>Quick Drink Break!</h2><p>The Picture Needs A Fresh Start. Everything You Found Is Safe.</p><div class="btns"><button class="big" data-first id="go">Go On</button></div>', { close: false, alone: true }); this.on('#go', () => location.reload()); }
   keeperName(w) { return KEEPERS[w].title; }
   lost(o) { const who = esc(KEEPERS[o.world].name); this.open(`<div class="result"><h2>So Close!</h2><p>${o.tired ? `${who} Is Getting Tired. You Can Do It!` : `${who} Saved The Day This Time.`} ${isTouch ? `Watch Where ${who} Stands, Then Tap The Free Corner!` : `Watch Which Way ${who} Leans, Then Aim For The Other Side!`}</p><div class="btns"><button class="big alt" id="home">Main Screen</button><button class="big" data-first id="go">Try Again</button></div></div>`, { close: false, alone: true }); this.on('#go', () => { this.closeSheet(true); o.again(); }); this.on('#home', () => { this.closeSheet(true); o.home(); }); }
   results(r, o) {
-    const row = (ok, t) => `<span>${ok ? ICON.star : ICON.starOff}${t}</span>`, who = (save.look.name || '').trim(); this.open(`<div class="result"><h2>${who ? `Great Job, ${esc(who)}!` : `${THEMES[r.world].name} Complete!`}</h2><div class="stars">${r.stars.map((v) => (v ? ICON.star : ICON.starOff)).join('')}</div><div class="goals3">${row(r.stars[0], 'Win The Shootout')}${row(r.stars[1], `Free ${r.goal} Animals`)}${row(r.stars[2], 'Two Bumps Or Less')}</div>${r.joined ? `<div class="joined">${KEEPERS[r.world].title} Joined Your Team!</div>` : ''}<div class="tally"><div>${ICON.pawDark}${r.animals}</div><div>${ICON.net}${r.goals}</div><div>${ICON.gem}+${r.gems}</div></div>${Object.values(save.balls).filter(Boolean).length < 2 ? '<p class="small" style="margin:-6px 0 12px !important">Gems Buy New Balls In The Locker Room</p>' : ''}${r.news.length ? `<h3 style="margin-bottom:9px;color:#3a1680">New Animal Cards! Tap To Read</h3><div class="newc">${r.news.map((k) => `<button class="card" data-k="${k}"><img alt="" data-img="${k}">${SPECIES[k].name}</button>`).join('')}</div>` : ''}<div class="btns"><button class="big alt" data-esc id="home">Main Screen</button><button class="big alt"${r.world < 5 ? '' : ' data-first'} id="again">Play Again</button>${r.world < 5 ? '<button class="big" data-first id="next">Next World</button>' : ''}</div></div>`, { close: false, wide: true, alone: true });
+    const row = (ok, t) => `<span>${ok ? ICON.star : ICON.starOff}${t}</span>`, who = (save.look.name || '').trim(); this.open(`<div class="result"><h2>${who ? `Great Job, ${esc(who)}!` : `${THEMES[r.world].name} Complete!`}</h2><div class="stars">${r.stars.map((v) => (v ? ICON.star : ICON.starOff)).join('')}</div><div class="goals3">${row(r.stars[0], 'Win The Shootout')}${row(r.stars[1], `Free ${r.goal} Animals`)}${row(r.stars[2], 'Two Bumps Or Less')}</div>${r.joined ? `<div class="joined">${KEEPERS[r.world].title} Joined Your Team!</div>` : ''}<div class="tally"><div>${ICON.pawDark}${r.animals}</div><div>${ICON.net}${r.goals}</div><div>${ICON.gem}+${r.gems}</div></div>${Object.values(save.balls).filter(Boolean).length < 2 ? '<p class="small" style="margin:-6px 0 12px !important">Gems Buy New Balls In The Locker Room</p>' : ''}${r.news.length ? `<h3 style="margin-bottom:9px;color:#3a1680">New Animal Cards! Tap To Read</h3><div class="newc">${r.news.map((k) => `<button class="card" data-k="${k}"><img alt="" data-img="${k}">${SPECIES[k].name}</button>`).join('')}</div>` : ''}<div class="btns"><button class="big alt" data-esc id="home">Main Screen</button><button class="big alt"${r.world < 5 ? '' : ' data-first'} id="again">Play Again</button>${r.world < 5 ? '<button class="big" data-first id="next">Next World</button>' : ''}</div></div>`, { close: false, wide: true, alone: !o.seen });
     $('body').querySelectorAll('.stars svg').forEach((s, i) => { if (!r.stars[i]) return; s.classList.add('pop'); s.style.animationDelay = 0.35 + i * 0.4 + 's'; setTimeout(() => this.g.audio.sfx('star', { n: i }), 450 + i * 400); });
-    this.on('#home', () => { this.closeSheet(true); o.home(); }); this.on('#again', () => { this.closeSheet(true); o.again(); }); this.on('#next', () => { this.closeSheet(true); o.next(); }); this.on('.card[data-k]', (e) => this.fact(e.dataset.k, () => this.results({ ...r, stars: r.stars }, o))); this.fillImages();
+    this.on('#home', () => { this.closeSheet(true); o.home(); }); this.on('#again', () => { this.closeSheet(true); o.again(); }); this.on('#next', () => { this.closeSheet(true); o.next(); }); this.on('.card[data-k]', (e) => this.fact(e.dataset.k, () => this.results(r, { ...o, seen: true }))); this.fillImages();
   }
   champions(o) { this.open(`<div class="result"><h2>You Are The Champions!</h2><p>All Six Goalkeepers Have Joined Stampede United. The Whole Galaxy Is Cheering For You, Captain${(save.look.name || '').trim() ? ' ' + esc(save.look.name.trim()) : ''}!</p><div class="stars">${ICON.cup}${ICON.cup}${ICON.cup}</div><div class="btns"><button class="big" data-first id="go">Hooray!</button></div></div>`, { close: false, alone: true }); this.g.audio.sfx('win'); this.on('#go', () => { this.closeSheet(true); o(); }); }
 
@@ -4291,7 +4292,7 @@ class Game {
     try { this.captain = new Captain(); this.captain.build(save.look); this.ui.progress(0.12); await this.loadWorld(save.world, (k) => this.ui.progress(0.12 + k * 0.88)); }
     catch (e) { console.error(e); this.ui.gateFail('Something Went Wrong. Please Close The Game And Open It Again.'); return; }
     this.last = performance.now(); this.enterMenu(true); this.frame(this.last); requestAnimationFrame((t) => this.loop(t));
-    this.ui.gateReady(() => { this.audio.unlock(); this.audio.scene('menu'); this.ui.menu(true); this.opened = this.time; if (this.quality.sorry) this.ui.toast(`${this.quality.sorry} Was Too Much For This Device. Auto Picks The Look Now.`, 'plain'); if (wantsIcon && !save.seenIcon) this.ui.icon(); /* before her first run, because an icon starts from zero */ });
+    this.ui.gateReady(() => { this.audio.unlock(); this.audio.scene('menu'); this.ui.menu(true); this.opened = this.time; if (this.quality.sorry) this.ui.toast(`${this.quality.sorry} Was Too Much For This Device. Auto Picks The Look Now.`, 'plain'); if (wantsIcon && !save.seenIcon) this.ui.icon({ alone: true }); /* before her first run, because an icon starts from zero */ });
     letters.then(() => this.captain.print(save.look));          // late letters still get onto the shirt
   }
   /** She may have played on in another tab meanwhile: take that in, and show it if she is on the main screen. */
@@ -4354,11 +4355,11 @@ class Game {
   newLook(k, ball = save.look.ball) { this.quality.hold(0.5); if (k === 'ball') { if (this.stage.ball.index === ball) return; this.stage.ball.dispose(); this.stage.scene.remove(this.stage.ball.group, this.stage.ball.ribbon.mesh); this.stage.ball = new (this.stage.ball.constructor)(this.stage.scene, ball); } else if (k === 'name') this.captain.print(save.look); else { const h = this.captain.helmet.visible; this.captain.build(save.look); this.captain.helmet.visible = h; } }
 
   // ------------------------------------------------------------------ playing
-  async play() {
+  async play(late = this.loadingIndex != null) {          // late: she has waited for the world, so the next panel comes by itself
     if (this.state !== 'menu' || this.starting) return; this.starting = true; while (this.loadingIndex != null) await this.loading; this.starting = false;
     if (this.state !== 'menu' || !document.getElementById('sheet').hidden) return;          // she has opened a panel meanwhile, so leave her to it
-    this.ui.menu(false); const story = () => this.ui.story(save.world, this.nextRun().need, () => this.startRun(), () => this.ui.menu(true));
-    if (save.seenHelp) story(); else this.ui.how({ start: true, done: story });             // the very first time, explain the game before the story
+    this.ui.menu(false); const story = () => this.ui.story(save.world, this.nextRun().need, () => this.startRun(), () => this.ui.menu(true), late);
+    if (save.seenHelp) story(); else this.ui.how({ start: true, alone: late, done: () => { late = false; story(); } });             // the very first time, explain the game before the story
   }
   /** Settings of the coming run, worked out early so that the story card can name the real star goals. */
   nextRun() {
@@ -4385,7 +4386,7 @@ class Game {
   shootDone(won, s) {
     this.ui.speech(null); this.ui.hint(null);
     if (!won) { this.ui.lost({ world: this.world.index, tired: s.lost > 0, again: () => s.retry(), home: () => this.quit() }); return; }
-    const R = s.result, go = { home: () => this.enterMenu(true), again: () => this.enterMenu(true) || this.play(), next: async () => { this.enterMenu(true); await this.pickWorld(R.world + 1); this.play(); } };
+    const R = s.result, go = { home: () => this.enterMenu(true), again: () => this.enterMenu(true) || this.play(), next: async () => { this.enterMenu(true); await this.pickWorld(R.world + 1); this.play(true); } };
     const show = () => this.ui.results(R, go); if (R.joined && Object.keys(save.keepers).length === 6) this.ui.champions(show); else show();
   }
   /** own: she asked for it. Otherwise it comes by itself, perhaps under a finger. */
