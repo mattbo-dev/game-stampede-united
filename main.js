@@ -66,6 +66,8 @@ const isAppleTouch = isApple && navigator.maxTouchPoints > 1;
 /** True when a finger is the main way to point. A laptop with a touchscreen still counts as a computer, and an iPad with a keyboard or a trackpad is still an iPad. */
 const isTouch = matchMedia('(pointer: coarse)').matches || isAppleTouch;
 const isPhone = isTouch && Math.min(screen.width, screen.height) < 820;
+/** An iPad or another tablet, with a keyboard case too. It lies further away than a phone, so its text is bigger (see the end of style.css). */
+const isTablet = isTouch && Math.min(screen.width, screen.height) >= 700;
 /** True when the game was opened from its own icon on the home screen, where it has the whole screen to itself. */
 const fromIcon = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
 /** An iPhone or iPad that plays at the game's own address, in Safari: only there does an icon on the home screen help. */
@@ -147,7 +149,7 @@ function resetSave() {
 /** A note about the graphics level that is being tried right now. If it is still there at the next start, the browser had closed the page in the middle of it. */
 const TRY = 'stampede-united-try';
 const trying = { read: () => { const v = +quietly(() => localStorage.getItem(TRY)); return v > 0 && v < 4 ? v : 0; }, write: (v) => { quietly(() => (v ? localStorage.setItem(TRY, v) : localStorage.removeItem(TRY))); } };
-return { THREE, TAU, clamp, lerp, smooth, damp, mod, makeRng, noise2, fbm2, rgb, mix3, isApple, isAppleTouch, isTouch, isPhone, fromIcon, wantsIcon, readTime, save, news, sync, store, resetSave, trying };
+return { THREE, TAU, clamp, lerp, smooth, damp, mod, makeRng, noise2, fbm2, rgb, mix3, isApple, isAppleTouch, isTouch, isPhone, isTablet, fromIcon, wantsIcon, readTime, save, news, sync, store, resetSave, trying };
 })();
 
 // ---------------------------------------------------------------- core/render.js
@@ -4044,7 +4046,7 @@ return { ballSvg, ICON, STEP, WORLD_ICON, HAIR, logo, uri };
 // ---------------------------------------------------------------- ui/ui.js
 PARTS_['ui/ui.js'] = (() => {
 // Menus, panels and everything drawn on top of the 3D view.
-const { save, store, resetSave, readTime, isTouch, isAppleTouch, fromIcon, wantsIcon } = PARTS_['core/util.js'];
+const { save, store, resetSave, readTime, isTouch, isTablet, isAppleTouch, fromIcon, wantsIcon } = PARTS_['core/util.js'];
 const { ICON, STEP, WORLD_ICON, HAIR, logo, ballSvg, uri } = PARTS_['ui/icons.js'];
 const { THEMES } = PARTS_['world/themes.js'];
 const { SPECIES, SPECIES_IDS, byWorld } = PARTS_['actors/species.js'];
@@ -4070,7 +4072,7 @@ const LEVELS = {
 
 class UI {
   constructor(game) {
-    this.watchFingers(); game.input.stale = (at) => at < this.since + (this.calm || 300); this.g = game; this.h = {}; this.hintNow = null; const root = document.documentElement; root.style.setProperty('--ballicon', uri(ballSvg())); root.style.setProperty('--goalicon', uri(ICON.goalIcon));
+    this.watchFingers(); game.input.stale = (at) => at < this.since + (this.calm || 300); this.g = game; this.h = {}; this.hintNow = null; const root = document.documentElement; root.classList.toggle('tablet', isTablet); root.style.setProperty('--ballicon', uri(ballSvg())); root.style.setProperty('--goalicon', uri(ICON.goalIcon));
     $('gatelogo').innerHTML = $('logo').innerHTML = logo(); $('spin').innerHTML = ballSvg(); $('pause').innerHTML = ICON.pause; $('close').innerHTML = ICON.close; $('wild').innerHTML = ICON.paw + '<small>Shift</small>'; $('animals').innerHTML = ICON.paw + '<span>0</span><i></i>'; $('gems').innerHTML = ICON.gem + '<span>0</span>'; $('hearts').innerHTML = ICON.heart.repeat(3);
     $('nav').innerHTML = [['how', 'help', 'How To Play'], ['difficulty', 'sliders', 'Difficulty'], ['cards', 'cards', 'Animal Cards'], ['locker', 'shirt', 'Locker Room'], ['settings', 'gear', 'Settings'], ...(EXTRA ? [EXTRA] : [])].map(([k, i, t]) => `<button data-open="${k}"><span class="round">${ICON[i]}</span>${t}</button>`).join('');
     $('nav').onclick = (e) => { const b = e.target.closest('[data-open]'); if (b && !this.tooSoon()) { game.audio.sfx('open'); this[b.dataset.open](); } };

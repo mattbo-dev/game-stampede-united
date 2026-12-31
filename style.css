@@ -187,3 +187,17 @@ input[type=range]::-moz-range-thumb { width: 38px; height: 38px; border: 0; bord
 @media (min-width: 701px) { #wild { bottom: calc(100px + var(--sb)); } }
 @media (min-width: 701px) and (max-height: 460px) { #wild { bottom: calc(76px + var(--sb)); } .go { margin-right: 84px; } }
 @media (prefers-reduced-motion: reduce) { #hint, #enter, #wild.ready { animation: none; } }
+/* ---- iPads and other tablets: bigger text, where there is room for it (not in a narrow window beside another app) */
+@media (min-width: 700px) and (min-height: 561px) {
+  .tablet #gatemsg { font-size: 20px; } .tablet #gatefull { width: 100px; font-size: 17px; }
+  .tablet #nav { gap: 12px; } .tablet #nav button { width: 94px; font-size: 16px; } .tablet .badge { font-size: 16px; padding: 4px 8px 4px 5px; } .tablet .badge svg { width: 15px; height: 15px; }
+  .tablet .panel { width: min(100%, 700px); } .tablet .panel.wide { width: min(100%, 940px); } .tablet #sheet.side .panel { width: min(100%, 470px); }
+  .tablet .panel p { font-size: 20px; } .tablet .panel .small, .tablet .fact .small { font-size: 17px !important; } .tablet .row label, .tablet .row .lab { font-size: 24px; } .tablet .row output { font-size: 20px; } .tablet .seg button { font-size: 19px; } .tablet .link { font-size: 19px; } .tablet .big.alt { font-size: 26px; }
+  .tablet .steps { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); } .tablet .steps h3 { font-size: 23px; } .tablet .steps p { font-size: 18px; } .tablet kbd { font-size: 16px; } .tablet .aims { font-size: 21px; } .tablet .aims svg { width: 28px; }
+  .tablet .way { font-size: 19px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); } .tablet .way small { font-size: 17px; } .tablet .panel .app p { font-size: 20px; }
+  .tablet .cards h3 { font-size: 25px; } .tablet .card { font-size: 17px; } .tablet .fact .big-fact { font-size: 25px; } .tablet .found { font-size: 20px; }
+  .tablet .shirt input { font-size: 24px; } .tablet #ballmsg { font-size: 19px; } .tablet #buy { font-size: 21px; } .tablet .sw.balls .price { font-size: 15px; }
+  .tablet .goals3 { font-size: 19px; } .tablet .goals3 svg { width: 23px; } .tablet .result h3 { font-size: 23px; } .tablet .tally div { font-size: 27px; } .tablet .newc .card { width: 128px; }
+  .tablet .chip { height: 46px; border-radius: 23px; font-size: 25px; } .tablet .chip svg { width: 27px; height: 27px; } .tablet #shots b { font-size: 23px; } .tablet #hint { font-size: 27px; } .tablet .toast { font-size: 25px; } .tablet .toast em { font-size: 18px; } .tablet #speech { font-size: 25px; }
+}
+@media (min-width: 700px) and (min-height: 561px) and (max-aspect-ratio: 1/1) { .tablet #toasts { top: calc(144px + var(--st)); } .tablet #hud ~ #toasts.low { top: calc(16px + var(--st)); } }
