@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stampede United</title>
+<meta name="claude:search" content="A bright 3D soccer running game for kids. The player dribbles a glowing purple ball through six magical worlds, kicks bubbles to free trapped animals, runs with a growing herd and beats giant animal goalkeepers in a shootout. Purple look, three difficulty sliders, animal fact cards. Also an endless runner style arcade game with penalty kicks.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0f5e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stampede">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="style.css?v=32c8bdb9">
+</head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas>
+<div id="fade"></div>
+
+<div id="hud" hidden>
+  <div class="hud-left"><div id="hearts" class="chip"></div><div id="animals" class="chip"></div></div>
+  <div id="track"><div class="rail"><i id="fill"></i><b id="runner"></b></div></div>
+  <div class="hud-right"><div id="gems" class="chip"></div><button id="pause" class="round" tabindex="-1" aria-label="Pause"></button></div>
+  <div id="shots" hidden></div>
+</div>
+<button id="wild" hidden tabindex="-1" aria-label="Stampede"></button>
+<div id="toasts" aria-live="polite"></div>
+<div id="banner" aria-live="polite"></div>
+<div id="hint" hidden></div>
+<div id="speech" hidden></div>
+
+<main id="menu" hidden>
+  <div id="logo"></div>
+  <div id="picked"><h2 id="wname"></h2><div id="wstars" class="stars"></div></div>
+  <div id="worlds" role="radiogroup" aria-label="World"></div>
+  <div class="go"><button id="play" class="big">Play</button></div>
+  <nav id="nav"></nav>
+</main>
+
+<div id="sheet" hidden><div class="panel" role="dialog" aria-modal="true"><button id="close" class="round" aria-label="Close"></button><div id="body"></div></div><div id="scroll" hidden><i></i></div></div>
+
+<div id="gate">
+  <button id="gatefull" hidden></button>
+  <div class="gate-in"><div id="gatelogo"></div><div id="spin"></div><div id="bar"><i></i></div><button id="enter" class="big" hidden>Tap To Kick Off</button><p id="gatemsg">Waking Up The Animals</p><button id="retry" class="big alt" hidden>Try Again</button></div>
+</div>
+
+<script>
+/* Everything that must work before the game itself is there, in words that even old browsers know. */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  /* The letters come from another server. As an ordinary link they could hold up the whole game. Safari even waits for one that a script has added, but not for one that is meant for printing. */
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.media = 'print'; l.href = 'https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap';
+  if (window.Promise) window.letters = new Promise(function (ok) { l.onerror = ok; l.onload = function () { l.media = 'all'; setTimeout(ok, 40); }; }); document.head.appendChild(l);
+  /* Say what is wrong and offer another try. The first message stays: whatever comes after it is only a consequence. */
+  window.sorry = function (t) { if (!$('retry').hidden) return; $('spin').hidden = $('bar').hidden = true; $('gatemsg').textContent = t; $('retry').hidden = false; };
+  $('retry').onclick = function (e) { e.stopPropagation(); location.reload(); };
+  addEventListener('error', function (e) { var t = e.target; if (t && /(three\.min|main)\.js|style\.css/.test(t.src || t.href || '') && !window.gameHere) window.sorry('Something Did Not Load. Please Try Again.'); }, true);
+  addEventListener('load', function () { if (getComputedStyle($('gate')).position !== 'fixed') window.sorry('Something Did Not Load. Please Try Again.'); });
+  setTimeout(function () { if (!window.gameHere && $('retry').hidden) $('gatemsg').textContent = 'Still Loading... Very Old Phones And Tablets Cannot Play This Game'; }, 20000);
+})();
+</script>
+<script src="lib/three.min.js"></script>
+<script type="module" src="main.js?v=32c8bdb9"></script>
+</body>
+</html>
